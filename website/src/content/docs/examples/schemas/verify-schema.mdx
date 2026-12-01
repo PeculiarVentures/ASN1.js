@@ -1,0 +1,13 @@
+---
+title: "Validate against a schema"
+sidebar:
+  order: 1
+---
+
+import RunnableExample from "~/components/RunnableExample.astro";
+
+A schema is a tree of asn1js objects that describes the expected structure. `verifySchema()` decodes the bytes and checks them against it in one step. Give a block a `name` to read it from `result`, mark it `optional` when it may be missing, and use `Any` to accept any value.
+
+<RunnableExample file="schemas/verify-schema" />
+
+**API:** [`verifySchema()`](/docs/api/functions/verifyschema/), [`compareSchema()`](/docs/api/functions/compareschema/), [`Any`](/docs/api/classes/any/)

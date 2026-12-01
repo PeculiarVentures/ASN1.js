@@ -1,0 +1,13 @@
+---
+title: "Decode BER and DER"
+sidebar:
+  order: 1
+---
+
+import RunnableExample from "~/components/RunnableExample.astro";
+
+`fromBER()` turns bytes into a tree of ASN.1 objects. When decoding fails, `offset` is `-1` and `result.error` holds the reason.
+
+<RunnableExample file="basics/decode" />
+
+**API:** [`fromBER()`](/docs/api/functions/fromber/), [`Sequence`](/docs/api/classes/sequence/), [`Integer`](/docs/api/classes/integer/)

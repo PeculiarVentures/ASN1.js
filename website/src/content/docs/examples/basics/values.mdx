@@ -1,0 +1,13 @@
+---
+title: "Convert to JavaScript values"
+sidebar:
+  order: 3
+---
+
+import RunnableExample from "~/components/RunnableExample.astro";
+
+asn1js converts ASN.1 values to and from native JavaScript types: `INTEGER` to `number` or `bigint`, `OBJECT IDENTIFIER` to a dotted string, string types to `string`, and time types to `Date`.
+
+<RunnableExample file="basics/values" />
+
+**API:** [`Integer`](/docs/api/classes/integer/), [`ObjectIdentifier`](/docs/api/classes/objectidentifier/), [`UTCTime`](/docs/api/classes/utctime/), [`GeneralizedTime`](/docs/api/classes/generalizedtime/)

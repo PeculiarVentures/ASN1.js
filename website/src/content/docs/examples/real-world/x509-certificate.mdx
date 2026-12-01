@@ -1,0 +1,13 @@
+---
+title: "Read an X.509 certificate"
+sidebar:
+  order: 1
+---
+
+import RunnableExample from "~/components/RunnableExample.astro";
+
+Decode a PEM certificate and read its version, serial number, issuer, subject, and validity period with a schema for the parts of RFC 5280 you need. For full certificate support, including signature verification, use [PKIjs](https://pkijs.org), which is built on asn1js.
+
+<RunnableExample file="real-world/x509-certificate" />
+
+**API:** [`verifySchema()`](/docs/api/functions/verifyschema/), [`Choice`](/docs/api/classes/choice/), [`Repeated`](/docs/api/classes/repeated/)

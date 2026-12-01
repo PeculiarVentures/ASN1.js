@@ -1,0 +1,153 @@
+---
+import { Code } from "@astrojs/starlight/components";
+
+interface Props {
+  /** Example path inside `src/content/docs/examples`, without `.example.ts`, e.g. `basics/decode` */
+  file: string;
+}
+
+const sources = import.meta.glob<string>("../content/docs/examples/**/*.example.ts", {
+  query: "?raw",
+  import: "default",
+  eager: true,
+});
+const key = `../content/docs/examples/${Astro.props.file}.example.ts`;
+const source = sources[key];
+if (source === undefined) {
+  throw new Error(`RunnableExample: no example at ${key}`);
+}
+---
+
+<runnable-example data-file={key}>
+  <Code code={source} lang="ts" />
+  <div class="toolbar">
+    <button type="button">Run</button>
+    <span class="hint">Runs in your browser</span>
+  </div>
+  <pre class="output" aria-live="polite" hidden></pre>
+</runnable-example>
+
+<script>
+  type ExampleConsole = Pick<Console, "log">;
+  type Example = { default: (console: ExampleConsole) => Promise<void> };
+
+  // Lazy: each example is bundled from the library source and loaded on its first run.
+  const examples = import.meta.glob<Example>("../content/docs/examples/**/*.example.ts", { query: "?run" });
+
+  function format(value: unknown): string {
+    if (typeof value === "string") return value;
+    if (typeof value === "bigint") return `${value}n`;
+    if (value instanceof Error) return `${value.name}: ${value.message}`;
+    try {
+      return JSON.stringify(value, (_, item) => (typeof item === "bigint" ? `${item}n` : item)) ?? String(value);
+    } catch {
+      return String(value);
+    }
+  }
+
+  class RunnableExample extends HTMLElement {
+    connectedCallback() {
+      const button = this.querySelector<HTMLButtonElement>(".toolbar button")!;
+      const output = this.querySelector<HTMLPreElement>(".output")!;
+      const load = examples[this.dataset.file!];
+
+      button.addEventListener("click", async () => {
+        button.disabled = true;
+        button.textContent = "Running…";
+        const lines: HTMLDivElement[] = [];
+        const line = (text: string, className?: string) => {
+          const div = document.createElement("div");
+          div.textContent = text;
+          if (className) div.className = className;
+          lines.push(div);
+        };
+
+        try {
+          const example = await load();
+          await example.default({ log: (...args: unknown[]) => line(args.map(format).join(" ")) });
+        } catch (error) {
+          line(format(error), "error");
+        }
+
+        if (lines.length === 0) line("No output", "empty");
+        output.replaceChildren(...lines);
+        output.hidden = false;
+        button.disabled = false;
+        button.textContent = "Run again";
+      });
+    }
+  }
+
+  customElements.define("runnable-example", RunnableExample);
+</script>
+
+<style>
+  runnable-example {
+    display: block;
+  }
+
+  runnable-example :global(.expressive-code figure) {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+
+  .toolbar {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 0;
+    padding: 0.5rem 0.75rem;
+    background: var(--sl-color-gray-6);
+    border: 1px solid var(--sl-color-gray-5);
+    border-top: 0;
+    border-radius: 0 0 0.25rem 0.25rem;
+  }
+
+  button {
+    padding: 0.25rem 0.75rem;
+    font: inherit;
+    font-size: var(--sl-text-sm);
+    font-weight: 600;
+    color: var(--sl-color-text-invert);
+    background: var(--sl-color-accent);
+    border: 0;
+    border-radius: 0.25rem;
+    cursor: pointer;
+  }
+
+  button:disabled {
+    opacity: 0.6;
+    cursor: progress;
+  }
+
+  .hint {
+    margin-top: 0;
+    color: var(--sl-color-gray-3);
+    font-size: var(--sl-text-xs);
+  }
+
+  .output {
+    padding: 0.75rem 1rem;
+    background: var(--sl-color-gray-6);
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.25rem;
+    font-family: var(--__sl-font-mono);
+    font-size: var(--sl-text-sm);
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+
+  /* Starlight spaces adjacent blocks in content; output lines stay tight. */
+  .output :global(div) {
+    margin-top: 0;
+  }
+
+  .output :global(.error) {
+    color: var(--sl-color-red);
+  }
+
+  .output :global(.empty) {
+    color: var(--sl-color-gray-3);
+    font-style: italic;
+  }
+</style>

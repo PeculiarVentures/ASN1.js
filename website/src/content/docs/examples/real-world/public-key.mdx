@@ -1,0 +1,13 @@
+---
+title: "Read a public key"
+sidebar:
+  order: 2
+---
+
+import RunnableExample from "~/components/RunnableExample.astro";
+
+Read the algorithm, curve, and key bytes from a `SubjectPublicKeyInfo`, the format of PEM `PUBLIC KEY` files and of the public key inside X.509 certificates.
+
+<RunnableExample file="real-world/public-key" />
+
+**API:** [`verifySchema()`](/docs/api/functions/verifyschema/), [`BitString`](/docs/api/classes/bitstring/)
