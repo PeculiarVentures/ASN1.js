@@ -1,0 +1,10 @@
+import{a as e,d as t,f as n,i as r,m as i,n as a,o,p as s,r as c,t as l,u,v as d,x as f}from"./src.Cj_NG6d2.js";async function p(p){let m=`-----BEGIN CERTIFICATE-----
+MIIBdzCCASmgAwIBAgIEEjSrzTAFBgMrZXAwOTELMAkGA1UEBhMCVVMxFDASBgNV
+BAoMC0V4YW1wbGUgT3JnMRQwEgYDVQQDDAtleGFtcGxlLmNvbTAeFw0yNjEwMjEw
+ODU2MzVaFw0zNjEwMTgwODU2MzVaMDkxCzAJBgNVBAYTAlVTMRQwEgYDVQQKDAtF
+eGFtcGxlIE9yZzEUMBIGA1UEAwwLZXhhbXBsZS5jb20wKjAFBgMrZXADIQCI2RrW
+/vEl4XAm8QJPjyx2A2rzo+Mx/sFKubTT6ufcQaNTMFEwHQYDVR0OBBYEFF7Rc4b3
+lfcoRDNKjvkNVNH8BCbyMB8GA1UdIwQYMBaAFF7Rc4b3lfcoRDNKjvkNVNH8BCby
+MA8GA1UdEwEB/wQFMAMBAf8wBQYDK2VwA0EAfm6ItMcurZixTay2H1sXLKqvur2I
+IRuSqDRX5K0nAsqmSa2BE1zUChX5xpAYfDSda6LBd3HfkWwPArMupm0aAw==
+-----END CERTIFICATE-----`.replace(/-----[^-]+-----|\s/g,``),h=Uint8Array.from(atob(m),e=>e.charCodeAt(0)),g=t=>new c({value:[new o({name:t}),new e({name:t})]}),_=new t({value:[new t({value:[new d({optional:!0,idBlock:{tagClass:3,tagNumber:0},value:[new s({name:`version`})]}),new s({name:`serialNumber`}),new r,new t({name:`issuer`,value:[new a({value:new u})]}),new t({value:[g(`notBefore`),g(`notAfter`)]}),new t({name:`subject`,value:[new a({value:new u})]}),new r,new a({value:new r})]}),new r,new i]}),{verified:v,result:y}=l(h,_);if(!v)throw Error(`Not an X.509 certificate`);let b={"2.5.4.3":`CN`,"2.5.4.6":`C`,"2.5.4.10":`O`};function x(e){let t=[];for(let r of e.valueBlock.value)for(let e of r.valueBlock.value){let[r,i]=e.valueBlock.value;if(r instanceof n&&i instanceof f){let e=r.getValue();t.push(`${b[e]??e}=${i.getValue()}`)}}return t.join(`, `)}p.log(`version:`,y.version?y.version.valueBlock.valueDec+1:1),p.log(`serial:`,y.serialNumber.toBigInt().toString(16)),p.log(`issuer:`,x(y.issuer)),p.log(`subject:`,x(y.subject)),p.log(`valid from:`,y.notBefore.toDate().toISOString()),p.log(`valid to:`,y.notAfter.toDate().toISOString())}export{p as default};

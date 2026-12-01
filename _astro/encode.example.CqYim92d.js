@@ -1,0 +1,1 @@
+import{d as e,g as t,l as n,p as r}from"./src.Cj_NG6d2.js";async function i(i){let a=new e({value:[new r({value:42}),new n({value:`hello`}),new t({value:!0})]}),o=a.toBER();i.log(`bytes:`,o.byteLength),i.log(`hex:`,a.toString(`hex`));let s=new e;for(let e of[1,2,3])s.valueBlock.value.push(new r({value:e}));i.log(`list:`,s.toString(`hex`))}export{i as default};
