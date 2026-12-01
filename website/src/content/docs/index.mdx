@@ -1,0 +1,39 @@
+---
+title: asn1js — ASN.1 BER/DER encoder and decoder for JavaScript
+template: splash
+hero:
+  title: ASN.1 BER/DER encoder and decoder for JavaScript
+  tagline: Encode, decode, and validate ASN.1 data in browsers and Node.js. asn1js ships TypeScript types and is the foundation of <a href="https://pkijs.org">PKIjs</a>, so it handles the structures behind X.509 certificates, PKCS, CMS, and LDAP.
+  actions:
+    - text: Get started
+      link: /docs/installation/
+      icon: right-arrow
+    - text: Examples
+      link: /examples/
+      variant: minimal
+---
+
+import { Card, CardGrid } from "@astrojs/starlight/components";
+
+## Features
+
+<CardGrid>
+  <Card title="BER and DER encoding and decoding">
+    Decode bytes into a tree of ASN.1 objects with `fromBER()` and encode them back with `toBER()`. Every tag, length, and value block stays accessible, byte by byte.
+  </Card>
+  <Card title="All ASN.1 types, as JavaScript values">
+    Supports the universal types of ASN.1:2008. Integers convert to `bigint`, object identifiers to dotted strings, string types to `string`, and time types to `Date`.
+  </Card>
+  <Card title="Schema validation">
+    Describe the structure you expect, then validate and extract fields by name in one step. Optional fields, `Any`, `Choice`, and `Repeated` cover real-world modules.
+  </Card>
+  <Card title="Every tag class">
+    Universal, application, context-specific, and private tags, with explicit and implicit tagging, and constructed or primitive encoding.
+  </Card>
+  <Card title="Safe parsing of untrusted input">
+    Limits on nesting depth, node count, and content length stop malicious input before it exhausts memory or the call stack.
+  </Card>
+  <Card title="Tested against the ASN.1:2008 test suite">
+    Checked against the freely available [ASN.1:2008 test suite](https://github.com/YuryStrozhevsky/asn1-test-suite), and used in production through [PKIjs](https://pkijs.org).
+  </Card>
+</CardGrid>

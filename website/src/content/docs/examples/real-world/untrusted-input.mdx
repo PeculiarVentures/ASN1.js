@@ -1,0 +1,13 @@
+---
+title: "Parse untrusted input"
+sidebar:
+  order: 3
+---
+
+import RunnableExample from "~/components/RunnableExample.astro";
+
+By default `fromBER()` already caps nesting depth, node count, and content length. Set tighter limits for data you don't control, such as network messages or file uploads. When a limit is exceeded, `fromBER()` returns an error result instead of throwing or exhausting the stack.
+
+<RunnableExample file="real-world/untrusted-input" />
+
+**API:** [`fromBER()`](/docs/api/functions/fromber/), [`FromBerOptions`](/docs/api/interfaces/fromberoptions/)
