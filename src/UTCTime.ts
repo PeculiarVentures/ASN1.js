@@ -74,6 +74,10 @@ export class UTCTime extends VisibleString implements IUTCTime, IDateConvertible
   public override setValue(value: string): void {
     // fromString of the time types only fills the date fields; the string one stores the value and its bytes
     this.fromString(value);
+    // UTCTime.fromString sets this.error and returns on bad input; do not encode the bad string
+    if (this.error) {
+      return;
+    }
     super.fromString(value);
   }
 

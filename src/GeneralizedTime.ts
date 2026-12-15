@@ -44,18 +44,26 @@ export class GeneralizedTime extends UTCTime {
   }
 
   public override fromString(inputString: string): void {
-    // #region Initial variables
+    // Parse into locals and assign only on success so a failed setValue cannot leave a half-updated object,
+    // and a shorter new value cannot keep leftover fields from the earlier value.
     let isUTC = false;
 
     let timeString = "";
     let dateTimeString = "";
     let fractionPart = 0;
 
-    let parser;
+    let parser: RegExp;
 
     let hourDifference = 0;
     let minuteDifference = 0;
-    // #endregion
+
+    let year = 0;
+    let month = 0;
+    let day = 0;
+    let hour = 0;
+    let minute = 0;
+    let second = 0;
+    let millisecond = 0;
 
     if (inputString[inputString.length - 1] === "Z") {
       // Convert as UTC time
@@ -137,13 +145,13 @@ export class GeneralizedTime extends UTCTime {
 
         if (fractionPointPosition !== -1) {
           let fractionResult = 60 * fractionPart;
-          this.minute = Math.floor(fractionResult);
+          minute = Math.floor(fractionResult);
 
-          fractionResult = 60 * (fractionResult - this.minute);
-          this.second = Math.floor(fractionResult);
+          fractionResult = 60 * (fractionResult - minute);
+          second = Math.floor(fractionResult);
 
-          fractionResult = 1000 * (fractionResult - this.second);
-          this.millisecond = Math.floor(fractionResult);
+          fractionResult = 1000 * (fractionResult - second);
+          millisecond = Math.floor(fractionResult);
         }
         break;
       case dateTimeString.length === 12: // "YYYYMMDDHHMM"
@@ -151,10 +159,10 @@ export class GeneralizedTime extends UTCTime {
 
         if (fractionPointPosition !== -1) {
           let fractionResult = 60 * fractionPart;
-          this.second = Math.floor(fractionResult);
+          second = Math.floor(fractionResult);
 
-          fractionResult = 1000 * (fractionResult - this.second);
-          this.millisecond = Math.floor(fractionResult);
+          fractionResult = 1000 * (fractionResult - second);
+          millisecond = Math.floor(fractionResult);
         }
         break;
       case dateTimeString.length === 14: // "YYYYMMDDHHMMSS"
@@ -162,7 +170,7 @@ export class GeneralizedTime extends UTCTime {
 
         if (fractionPointPosition !== -1) {
           const fractionResult = 1000 * fractionPart;
-          this.millisecond = Math.floor(fractionResult);
+          millisecond = Math.floor(fractionResult);
         }
         break;
       default:
@@ -177,22 +185,22 @@ export class GeneralizedTime extends UTCTime {
     for (let j = 1; j < parserArray.length; j++) {
       switch (j) {
         case 1:
-          this.year = parseInt(parserArray[j], 10);
+          year = parseInt(parserArray[j], 10);
           break;
         case 2:
-          this.month = parseInt(parserArray[j], 10);
+          month = parseInt(parserArray[j], 10);
           break;
         case 3:
-          this.day = parseInt(parserArray[j], 10);
+          day = parseInt(parserArray[j], 10);
           break;
         case 4:
-          this.hour = parseInt(parserArray[j], 10) + hourDifference;
+          hour = parseInt(parserArray[j], 10) + hourDifference;
           break;
         case 5:
-          this.minute = parseInt(parserArray[j], 10) + minuteDifference;
+          minute = parseInt(parserArray[j], 10) + minuteDifference;
           break;
         case 6:
-          this.second = parseInt(parserArray[j], 10);
+          second = parseInt(parserArray[j], 10);
           break;
         default:
           throw new Error("Wrong input string for conversion");
@@ -202,17 +210,25 @@ export class GeneralizedTime extends UTCTime {
 
     // #region Get final date
     if (isUTC === false) {
-      const tempDate = new Date(this.year, this.month, this.day, this.hour, this.minute, this.second, this.millisecond);
+      const tempDate = new Date(year, month, day, hour, minute, second, millisecond);
 
-      this.year = tempDate.getUTCFullYear();
-      this.month = tempDate.getUTCMonth();
-      this.day = tempDate.getUTCDay();
-      this.hour = tempDate.getUTCHours();
-      this.minute = tempDate.getUTCMinutes();
-      this.second = tempDate.getUTCSeconds();
-      this.millisecond = tempDate.getUTCMilliseconds();
+      year = tempDate.getUTCFullYear();
+      month = tempDate.getUTCMonth();
+      day = tempDate.getUTCDay();
+      hour = tempDate.getUTCHours();
+      minute = tempDate.getUTCMinutes();
+      second = tempDate.getUTCSeconds();
+      millisecond = tempDate.getUTCMilliseconds();
     }
     // #endregion
+
+    this.year = year;
+    this.month = month;
+    this.day = day;
+    this.hour = hour;
+    this.minute = minute;
+    this.second = second;
+    this.millisecond = millisecond;
   }
 
   public override toString(encoding: DateStringEncoding = "iso"): string {
