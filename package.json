@@ -68,7 +68,7 @@
     "asn1-test-suite": "^1.0.2",
     "oxfmt": "^0.73.0",
     "oxlint": "^1.88.0",
-    "tsdown": "^0.23.1",
+    "tsdown": "^0.23.10",
     "typescript": "^6.0.3",
     "vitest": "^5.0.5"
   },
