@@ -30,7 +30,8 @@ export abstract class BaseStringBlock<T extends LocalStringValueBlock = LocalStr
    * @since 3.0.0
    */
   public setValue(value: string): void {
-    this.valueBlock.value = value;
+    // fromString also updates valueHexView, which is what toBER encodes
+    this.fromString(value);
   }
 
   constructor({ value = EMPTY_STRING, ...parameters }: BaseStringBlockParams = {}, stringValueBlockType: new () => T) {

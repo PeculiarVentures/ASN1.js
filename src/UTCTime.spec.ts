@@ -27,4 +27,18 @@ describe("UTCTime", () => {
     const parsed = asn1js.fromBER(new Uint8Array([0x17, 0x01, 0x41]));
     assert.doesNotThrow(() => `${parsed.result}`);
   });
+
+  it("setValue updates the date and the BER encoding", () => {
+    for (const [type, before, after] of [
+      [asn1js.UTCTime, "200101000000Z", "210203040506Z"],
+      [asn1js.GeneralizedTime, "20200101000000Z", "20210203040506Z"],
+    ] as const) {
+      const asn = new type({ value: before });
+      asn.setValue(after);
+
+      assert.strictEqual(asn.getValue(), after);
+      assert.strictEqual(asn.toDate().toISOString(), "2021-02-03T04:05:06.000Z");
+      assert.strictEqual(asn.toString("hex"), new type({ value: after }).toString("hex"));
+    }
+  });
 });
