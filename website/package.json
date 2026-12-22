@@ -33,6 +33,6 @@
   "type": "module",
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
-    "typescript": "^6.0.3"
+    "typescript": "^7.1.2"
   }
 }
