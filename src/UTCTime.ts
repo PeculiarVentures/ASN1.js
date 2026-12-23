@@ -73,12 +73,13 @@ export class UTCTime extends VisibleString implements IUTCTime, IDateConvertible
    */
   public override setValue(value: string): void {
     // fromString of the time types only fills the date fields; the string one stores the value and its bytes
-    this.fromString(value);
+    this.fromString(value, true);
     // UTCTime.fromString sets this.error and returns on bad input; do not encode the bad string
     if (this.error) {
       return;
     }
     super.fromString(value);
+    this.usePrimitiveForm();
   }
 
   public override fromBuffer(inputBuffer: ArrayBuffer | Uint8Array): void {
@@ -129,10 +130,15 @@ export class UTCTime extends VisibleString implements IUTCTime, IDateConvertible
     return new Date(Date.UTC(this.year, this.month - 1, this.day, this.hour, this.minute, this.second));
   }
 
-  public override fromString(inputString: string): void {
+  /**
+   * Fills the date fields from an ASN.1 time string
+   * @param inputString Time string
+   * @param strict Reject the invalid values that parsing tolerates
+   */
+  public override fromString(inputString: string, strict = false): void {
     // #region Parse input string
     // Keep the legacy tolerance for 12-digit Z values while validating the other BER forms.
-    const legacyMatch = /(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})Z/i.exec(inputString);
+    const legacyMatch = strict ? null : /(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})Z/i.exec(inputString);
     const parserArray = legacyMatch ?? /^(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})?(Z|([+-])(\d{2})(\d{2}))$/i.exec(inputString);
     if (parserArray === null) {
       this.error = "Wrong input string for conversion";

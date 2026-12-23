@@ -32,6 +32,14 @@ export abstract class BaseStringBlock<T extends LocalStringValueBlock = LocalStr
   public setValue(value: string): void {
     // fromString also updates valueHexView, which is what toBER encodes
     this.fromString(value);
+    this.usePrimitiveForm();
+  }
+
+  /** Drops the constructed and length forms kept from earlier encodings; the new value is raw bytes, not nested segments */
+  protected usePrimitiveForm(): void {
+    this.idBlock.isConstructed = false;
+    this.lenBlock.isIndefiniteForm = false;
+    this.lenBlock.longFormUsed = false;
   }
 
   constructor({ value = EMPTY_STRING, ...parameters }: BaseStringBlockParams = {}, stringValueBlockType: new () => T) {

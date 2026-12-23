@@ -1,3 +1,4 @@
+import { checkCalendarTime } from "./internals/calendar";
 import { typeStore } from "./TypeStore";
 import { type IUTCTime, type UTCTimeParams, type UTCTimeJson, UTCTime, type DateStringEncoding } from "./UTCTime";
 
@@ -43,7 +44,12 @@ export class GeneralizedTime extends UTCTime {
     return new Date(utcDate);
   }
 
-  public override fromString(inputString: string): void {
+  /**
+   * Fills the date fields from an ASN.1 time string
+   * @param inputString Time string
+   * @param strict Reject the impossible dates and malformed strings that parsing tolerates
+   */
+  public override fromString(inputString: string, strict = false): void {
     // Parse into locals and assign only on success so a failed setValue cannot leave a half-updated object,
     // and a shorter new value cannot keep leftover fields from the earlier value.
     let isUTC = false;
@@ -64,6 +70,11 @@ export class GeneralizedTime extends UTCTime {
     let minute = 0;
     let second = 0;
     let millisecond = 0;
+
+    // The parsing below tolerates trailing spaces, an exponent in the fraction and any zone offset
+    if (strict && !/^\d+([.,]\d*)?(Z|[+-]([01]\d|2[0-3])([0-5]\d)?)?$/.test(inputString)) {
+      throw new Error("Wrong input string for conversion");
+    }
 
     if (inputString[inputString.length - 1] === "Z") {
       // Convert as UTC time
@@ -182,6 +193,14 @@ export class GeneralizedTime extends UTCTime {
     const parserArray = parser.exec(dateTimeString);
     if (parserArray === null) throw new Error("Wrong input string for conversion");
 
+    if (strict) {
+      // Check the digits as written: the fields below also get the zone offset added
+      const [writtenYear, writtenMonth, writtenDay, writtenHour = 0, writtenMinute = 0, writtenSecond = 0] = parserArray.slice(1).map(Number);
+      if (checkCalendarTime(writtenYear, writtenMonth, writtenDay, writtenHour, writtenMinute, writtenSecond, true)) {
+        throw new Error("Wrong input string for conversion");
+      }
+    }
+
     for (let j = 1; j < parserArray.length; j++) {
       switch (j) {
         case 1:
@@ -229,6 +248,7 @@ export class GeneralizedTime extends UTCTime {
     this.minute = minute;
     this.second = second;
     this.millisecond = millisecond;
+    this.error = "";
   }
 
   public override toString(encoding: DateStringEncoding = "iso"): string {
