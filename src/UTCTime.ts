@@ -139,7 +139,9 @@ export class UTCTime extends VisibleString implements IUTCTime, IDateConvertible
     // #region Parse input string
     // Keep the legacy tolerance for 12-digit Z values while validating the other BER forms.
     const legacyMatch = strict ? null : /(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})Z/i.exec(inputString);
-    const parserArray = legacyMatch ?? /^(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})?(Z|([+-])(\d{2})(\d{2}))$/i.exec(inputString);
+    // Strict setValue requires uppercase Z (X.680 47.3); parsing still accepts z
+    const parserArray =
+      legacyMatch ?? (strict ? /^(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})?(Z|([+-])(\d{2})(\d{2}))$/ : /^(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})?(Z|([+-])(\d{2})(\d{2}))$/i).exec(inputString);
     if (parserArray === null) {
       this.error = "Wrong input string for conversion";
 

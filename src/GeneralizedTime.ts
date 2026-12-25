@@ -72,7 +72,8 @@ export class GeneralizedTime extends UTCTime {
     let millisecond = 0;
 
     // The parsing below tolerates trailing spaces, an exponent in the fraction and any zone offset
-    if (strict && !/^\d+([.,]\d*)?(Z|[+-]([01]\d|2[0-3])([0-5]\d)?)?$/.test(inputString)) {
+    // X.680 46.2–46.3: a GeneralizedTime string needs a date and at least an hour
+    if (strict && !/^\d{10}(?:\d{2}){0,2}([.,]\d*)?(Z|[+-]([01]\d|2[0-3])([0-5]\d)?)?$/.test(inputString)) {
       throw new Error("Wrong input string for conversion");
     }
 

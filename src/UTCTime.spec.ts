@@ -58,10 +58,30 @@ describe("UTCTime", () => {
     assert.strictEqual(g.toDate().toISOString(), "2021-02-03T04:05:06.000Z");
 
     const g2 = new asn1js.GeneralizedTime({ value: "20200101102030Z" });
-    g2.setValue("20210203Z");
+    g2.setValue("2021020300Z");
     assert.strictEqual(g2.toDate().toISOString(), "2021-02-03T00:00:00.000Z");
     assert.strictEqual(g2.minute, 0);
     assert.strictEqual(g2.second, 0);
+    assert.strictEqual(g2.millisecond, 0);
+  });
+
+  it("GeneralizedTime.setValue rejects a date without a time of day", () => {
+    const g = new asn1js.GeneralizedTime({ value: "20200101102030Z" });
+    const before = g.toString("hex");
+
+    assert.throws(() => g.setValue("20210203Z"), /Wrong input string for conversion/);
+    assert.strictEqual(g.toDate().toISOString(), "2020-01-01T10:20:30.000Z");
+    assert.strictEqual(g.toString("hex"), before);
+  });
+
+  it("UTCTime.setValue rejects lowercase z and keeps the earlier value", () => {
+    const t = new asn1js.UTCTime({ value: "200101000000Z" });
+    const before = t.toString("hex");
+    t.setValue("210203040506z");
+
+    assert.strictEqual(t.error, "Wrong input string for conversion");
+    assert.strictEqual(t.toDate().toISOString(), "2020-01-01T00:00:00.000Z");
+    assert.strictEqual(t.toString("hex"), before);
   });
 
   it("a failed GeneralizedTime.setValue leaves the earlier value intact", () => {

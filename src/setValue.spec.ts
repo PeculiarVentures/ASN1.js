@@ -143,6 +143,8 @@ describe("GeneralizedTime.setValue and impossible dates", () => {
     "20210203040506+0160",
     "20210203040506.5e3Z",
     "20210203040506.5 ",
+    "20210203Z",
+    "20000229",
   ])("rejects %j and leaves the object unchanged", (value) => {
     const time = new asn1js.GeneralizedTime({ value: before });
     const unchanged = { bytes: hex(time), json: time.toJSON() };
@@ -150,7 +152,7 @@ describe("GeneralizedTime.setValue and impossible dates", () => {
     expect({ bytes: hex(time), json: time.toJSON() }).toEqual(unchanged);
   });
 
-  it.each(["20240229000000Z", "20000229", "2021020304Z", "202102030405.5Z", "20161231235960Z", "2021020304.9-0130", "20210203000000-0500", "20210203040506+01"])("accepts %j", (value) => {
+  it.each(["20240229000000Z", "2021020304Z", "202102030405.5Z", "20161231235960Z", "2021020304.9-0130", "20210203000000-0500", "20210203040506+01"])("accepts %j", (value) => {
     const time = new asn1js.GeneralizedTime({ value: before });
     time.setValue(value);
     expect(time.getValue()).toBe(value);
