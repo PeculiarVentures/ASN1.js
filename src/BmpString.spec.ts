@@ -28,4 +28,13 @@ describe("BmpString", () => {
     assert.strictEqual(asnParsed.offset, -1);
     assert.strictEqual(asnParsed.result.error, "BMPString value length must be a multiple of 2");
   });
+
+  it("setValue updates BER encoding", () => {
+    const asn = new asn1js.BmpString({ value: "hello" });
+    asn.setValue("world");
+    assert.strictEqual(asn.getValue(), "world");
+    const asnParsed = asn1js.fromBER(asn.toBER());
+    assert.ok(asnParsed.result instanceof asn1js.BmpString);
+    assert.strictEqual(asnParsed.result.getValue(), "world");
+  });
 });

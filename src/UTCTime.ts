@@ -67,6 +67,21 @@ export class UTCTime extends VisibleString implements IUTCTime, IDateConvertible
     this.idBlock.tagNumber = 23; // UTCTime
   }
 
+  /**
+   * Sets the time from an ASN.1 time string
+   * @param value Time string
+   */
+  public override setValue(value: string): void {
+    // fromString of the time types only fills the date fields; the string one stores the value and its bytes
+    this.fromString(value, true);
+    // UTCTime.fromString sets this.error and returns on bad input; do not encode the bad string
+    if (this.error) {
+      return;
+    }
+    super.fromString(value);
+    this.usePrimitiveForm();
+  }
+
   public override fromBuffer(inputBuffer: ArrayBuffer | Uint8Array): void {
     this.fromString(bytesToString(toUint8Array(inputBuffer)));
   }
@@ -115,11 +130,18 @@ export class UTCTime extends VisibleString implements IUTCTime, IDateConvertible
     return new Date(Date.UTC(this.year, this.month - 1, this.day, this.hour, this.minute, this.second));
   }
 
-  public override fromString(inputString: string): void {
+  /**
+   * Fills the date fields from an ASN.1 time string
+   * @param inputString Time string
+   * @param strict Reject the invalid values that parsing tolerates
+   */
+  public override fromString(inputString: string, strict = false): void {
     // #region Parse input string
     // Keep the legacy tolerance for 12-digit Z values while validating the other BER forms.
-    const legacyMatch = /(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})Z/i.exec(inputString);
-    const parserArray = legacyMatch ?? /^(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})?(Z|([+-])(\d{2})(\d{2}))$/i.exec(inputString);
+    const legacyMatch = strict ? null : /(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})Z/i.exec(inputString);
+    // Strict setValue requires uppercase Z (X.680 47.3); parsing still accepts z
+    const parserArray =
+      legacyMatch ?? (strict ? /^(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})?(Z|([+-])(\d{2})(\d{2}))$/ : /^(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})?(Z|([+-])(\d{2})(\d{2}))$/i).exec(inputString);
     if (parserArray === null) {
       this.error = "Wrong input string for conversion";
 
