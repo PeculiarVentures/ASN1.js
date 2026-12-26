@@ -156,13 +156,13 @@ describe("BER UTCTime", () => {
     }
   });
 
-  it("preserves the existing unanchored, lowercase, and calendar-range BER tolerance", () => {
+  it("preserves the existing unanchored and lowercase BER tolerance and reports fields out of range", () => {
     for (const value of ["x250101000030Z", "250101000030Zx", "250101000030z", "250230246199Z"]) {
       const input = encodedTime(value);
       const parsed = fromBER(input);
       expect(parsed.offset).toBe(input.length);
       assert.ok(parsed.result instanceof UTCTime);
-      expect(parsed.result.error).toBe("");
+      expect(parsed.result.error).toBe(value.startsWith("250230") ? "Wrong input string for conversion" : "");
       expect(new Uint8Array(parsed.result.toBER())).toEqual(input);
       expect(fromDER(input).diagnostic?.code).toBe("INVALID_TIME");
       if (value.startsWith("250230")) {
@@ -217,14 +217,14 @@ describe("BER UTCTime", () => {
     expect(fromDER(input).diagnostic?.code).toBe("INVALID_TIME");
   });
 
-  it("keeps the existing BER calendar and clock tolerance for the corresponding 12-digit Z forms", () => {
+  it("decodes the corresponding 12-digit Z forms and reports their fields out of range", () => {
     for (const offsetValue of invalidOffsetTimes.filter((value) => /^\d{12}[+-]/.test(value))) {
       const value = offsetValue.replace(/[+-]\d{4}$/, "Z");
       const input = encodedTime(value);
       const parsed = fromBER(input);
       expect(parsed.offset).toBe(input.length);
       assert.ok(parsed.result instanceof UTCTime);
-      expect(parsed.result.error).toBe("");
+      expect(parsed.result.error).toBe("Wrong input string for conversion");
       expect(new Uint8Array(parsed.result.toBER())).toEqual(input);
       expect(parsed.result.month).toBe(parseInt(value.slice(2, 4), 10));
       expect(parsed.result.day).toBe(parseInt(value.slice(4, 6), 10));
