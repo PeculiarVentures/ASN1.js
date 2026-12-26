@@ -232,6 +232,17 @@ describe("GeneralizedTime", () => {
       assert.strictEqual(hour.toDate().toISOString(), "2024-02-29T12:59:59.999Z");
       assert.strictEqual(hour.toString(), "20240229125959.999Z");
     });
+    it("local time on a day whose clock change crosses midnight", () => {
+      const tz = process.env.TZ;
+      try {
+        // The Azores moved their clocks forward at midnight on 1916-06-17
+        process.env.TZ = "Atlantic/Azores";
+        assert.strictEqual(new asn1js.GeneralizedTime({ value: "19160617120000" }).toDate().toISOString(), "1916-06-17T14:00:00.000Z");
+      } finally {
+        if (tz === undefined) delete process.env.TZ;
+        else process.env.TZ = tz;
+      }
+    });
     it("ISO string", () => {
       const asn = new asn1js.GeneralizedTime({ value: "20000102120102.100Z" });
       assert.strictEqual(asn.toString("hex"), "181332303030303130323132303130322e3130305a");

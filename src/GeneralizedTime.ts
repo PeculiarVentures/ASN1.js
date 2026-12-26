@@ -207,18 +207,21 @@ export class GeneralizedTime extends UTCTime {
     if (isUTC === false) {
       // With a time difference, UTC is the local time minus the difference.
       // Without one, the time is local time, so the result depends on the time zone of the host.
-      // Unlike Date.UTC() and the Date constructor, the setters do not read the years 0-99 as 1900-1999.
+      // Unlike Date.UTC() and the Date constructor with numbers, the UTC setters and a four-digit year in a date-time string do not read the years 0-99 as 1900-1999.
       // A leap second is converted as second 59 and set back to 60, so it stays in the converted minute.
       const isLeapSecond = this.second === 60;
       const second = isLeapSecond ? 59 : this.second;
-      const tempDate = new Date(0);
+      let tempDate: Date;
 
       if (hasTimeDifference) {
+        tempDate = new Date(0);
         tempDate.setUTCFullYear(this.year, this.month - 1, this.day);
         tempDate.setUTCHours(this.hour - hourDifference, this.minute - minuteDifference, second, this.millisecond);
       } else {
-        tempDate.setFullYear(this.year, this.month - 1, this.day);
-        tempDate.setHours(this.hour, this.minute, second, this.millisecond);
+        // The date and time are read together, so that a clock change at an intermediate local time cannot move the date.
+        // A date-time string without an offset is local time.
+        const pad = (value: number, length = 2): string => String(value).padStart(length, "0");
+        tempDate = new Date(`${pad(this.year, 4)}-${pad(this.month)}-${pad(this.day)}T${pad(this.hour)}:${pad(this.minute)}:${pad(second)}.${pad(this.millisecond, 3)}`);
       }
 
       this.fromDate(tempDate);
