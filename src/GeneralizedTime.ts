@@ -66,7 +66,7 @@ export class GeneralizedTime extends UTCTime {
 
     let timeString = "";
     let dateTimeString = "";
-    let fractionPart = 0;
+    let fractionDigits = "";
 
     let parser;
 
@@ -135,11 +135,9 @@ export class GeneralizedTime extends UTCTime {
 
     // #region Get fraction part
     if (fractionPointPosition !== -1) {
-      // Only digits may follow the decimal sign, so that Number() cannot read an exponent such as ".5e3"
-      const fractionDigits = timeString.substring(fractionPointPosition + 1);
+      // Only digits may follow the decimal sign
+      fractionDigits = timeString.substring(fractionPointPosition + 1);
       if (!/^\d+$/.test(fractionDigits)) throw new Error("Wrong input string for conversion");
-
-      fractionPart = Number(`0.${fractionDigits}`);
 
       dateTimeString = timeString.substring(0, fractionPointPosition);
     } else dateTimeString = timeString;
@@ -154,35 +152,17 @@ export class GeneralizedTime extends UTCTime {
       case dateTimeString.length === 10: // "YYYYMMDDHH"
         parser = /(\d{4})(\d{2})(\d{2})(\d{2})/gi;
 
-        if (fractionPointPosition !== -1) {
-          let fractionResult = 60 * fractionPart;
-          this.minute = Math.floor(fractionResult);
-
-          fractionResult = 60 * (fractionResult - this.minute);
-          this.second = Math.floor(fractionResult);
-
-          fractionResult = 1000 * (fractionResult - this.second);
-          this.millisecond = Math.floor(fractionResult);
-        }
+        if (fractionPointPosition !== -1) this.setFraction(fractionDigits, 3600000);
         break;
       case dateTimeString.length === 12: // "YYYYMMDDHHMM"
         parser = /(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})/gi;
 
-        if (fractionPointPosition !== -1) {
-          let fractionResult = 60 * fractionPart;
-          this.second = Math.floor(fractionResult);
-
-          fractionResult = 1000 * (fractionResult - this.second);
-          this.millisecond = Math.floor(fractionResult);
-        }
+        if (fractionPointPosition !== -1) this.setFraction(fractionDigits, 60000);
         break;
       case dateTimeString.length === 14: // "YYYYMMDDHHMMSS"
         parser = /(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})/gi;
 
-        if (fractionPointPosition !== -1) {
-          const fractionResult = 1000 * fractionPart;
-          this.millisecond = Math.floor(fractionResult);
-        }
+        if (fractionPointPosition !== -1) this.setFraction(fractionDigits, 1000);
         break;
       default:
         throw new Error("Wrong input string for conversion");
@@ -252,6 +232,20 @@ export class GeneralizedTime extends UTCTime {
 
     // A leap second is inserted at the end of a UTC day
     if (this.second === 60 && (this.hour !== 23 || this.minute !== 59)) throw new Error("Wrong input string for conversion");
+  }
+
+  /**
+   * Stores a decimal fraction of an hour, minute or second in the smaller fields.
+   * It is converted to whole milliseconds with integer arithmetic and truncated, so that rounding cannot carry it into the next unit.
+   * @param digits Digits after the decimal sign
+   * @param unitMilliseconds Milliseconds in the unit that the fraction is a part of
+   */
+  private setFraction(digits: string, unitMilliseconds: number): void {
+    const milliseconds = Number((BigInt(digits) * BigInt(unitMilliseconds)) / 10n ** BigInt(digits.length));
+
+    if (unitMilliseconds > 60000) this.minute = Math.floor(milliseconds / 60000);
+    if (unitMilliseconds > 1000) this.second = Math.floor(milliseconds / 1000) % 60;
+    this.millisecond = milliseconds % 1000;
   }
 
   public override toString(encoding: DateStringEncoding = "iso"): string {

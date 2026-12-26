@@ -219,6 +219,19 @@ describe("GeneralizedTime", () => {
       asn.fromString("20000103Z");
       assert.strictEqual(asn.toDate().toISOString(), "2000-01-03T00:00:00.000Z");
     });
+    it("fraction converted to whole milliseconds without rounding into the next unit", () => {
+      const second = new asn1js.GeneralizedTime({ value: "20240229123456,999999999999999999Z" });
+      assert.strictEqual(second.toDate().toISOString(), "2024-02-29T12:34:56.999Z");
+      assert.strictEqual(second.toString(), "20240229123456.999Z");
+
+      const minute = new asn1js.GeneralizedTime({ value: "202402291234,29Z" });
+      assert.strictEqual(minute.toDate().toISOString(), "2024-02-29T12:34:17.400Z");
+      assert.strictEqual(minute.toString(), "20240229123417.4Z");
+
+      const hour = new asn1js.GeneralizedTime({ value: "2024022912.999999999999Z" });
+      assert.strictEqual(hour.toDate().toISOString(), "2024-02-29T12:59:59.999Z");
+      assert.strictEqual(hour.toString(), "20240229125959.999Z");
+    });
     it("ISO string", () => {
       const asn = new asn1js.GeneralizedTime({ value: "20000102120102.100Z" });
       assert.strictEqual(asn.toString("hex"), "181332303030303130323132303130322e3130305a");
