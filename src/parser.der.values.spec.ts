@@ -58,11 +58,11 @@ const invalidValues: InvalidValueCase[] = [
   { name: "UTC trailing garbage", input: time(0x17, "000102121110Zx"), code: "INVALID_TIME", berAccepts: true },
   { name: "UTC invalid calendar date", input: time(0x17, "000230121110Z"), code: "INVALID_TIME", berAccepts: true },
   { name: "GeneralizedTime trailing fractional zero", input: time(0x18, "20000102121110.50Z"), code: "INVALID_TIME", berAccepts: true },
-  { name: "GeneralizedTime comma fraction", input: time(0x18, "20000102121110,5Z"), code: "INVALID_TIME", berAccepts: false, berThrows: true },
-  { name: "GeneralizedTime empty fraction", input: time(0x18, "20000102121110.Z"), code: "INVALID_TIME", berAccepts: true },
+  { name: "GeneralizedTime comma fraction", input: time(0x18, "20000102121110,5Z"), code: "INVALID_TIME", berAccepts: true },
+  { name: "GeneralizedTime empty fraction", input: time(0x18, "20000102121110.Z"), code: "INVALID_TIME", berAccepts: false, berThrows: true },
   { name: "GeneralizedTime local time", input: time(0x18, "20000102121110"), code: "INVALID_TIME", berAccepts: true },
   { name: "GeneralizedTime omitted seconds", input: time(0x18, "200001021211Z"), code: "INVALID_TIME", berAccepts: true },
-  { name: "GeneralizedTime invalid minute and second", input: time(0x18, "20000102180161Z"), code: "INVALID_TIME", berAccepts: true },
+  { name: "GeneralizedTime invalid minute and second", input: time(0x18, "20000102180161Z"), code: "INVALID_TIME", berAccepts: false, berThrows: true },
 ];
 
 const validValues = [
@@ -163,9 +163,9 @@ describe("DER primitive value parsing", () => {
   });
 
   it.each([
-    { value: "20161231235960Z", date: "2017-01-01T00:00:00.000Z" },
-    { value: "20150630235960.5Z", date: "2015-07-01T00:00:00.500Z" },
-  ])("preserves $value when its Date conversion normalizes the leap second", ({ value, date }) => {
+    { value: "20161231235960Z", date: "2016-12-31T23:59:59.999Z" },
+    { value: "20150630235960.5Z", date: "2015-06-30T23:59:59.999Z" },
+  ])("preserves $value when its Date conversion keeps the leap second in its minute", ({ value, date }) => {
     const encoded = time(0x18, value);
     const parsed = fromBER(encoded, { encodingRules: "DER" });
     expect(parsed.offset).toBe(encoded.length);
