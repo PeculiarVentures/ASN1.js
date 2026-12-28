@@ -42,4 +42,15 @@ describe("Utf8String", () => {
     assert.throws(() => new asn1js.Utf8String({ value: "\ud800" }));
     assert.throws(() => new asn1js.Utf8String({ value: "A\udc00" }));
   });
+
+  it("setValue updates BER encoding", () => {
+    const asn = new asn1js.Utf8String({ value: "hello" });
+    asn.setValue("world");
+    assert.strictEqual(asn.getValue(), "world");
+    assert.strictEqual(asn.toString("hex"), "0c05776f726c64");
+
+    const parsedAsn = asn1js.fromBER(asn.toBER());
+    assert.ok(parsedAsn.result instanceof asn1js.Utf8String);
+    assert.strictEqual(parsedAsn.result.getValue(), "world");
+  });
 });
