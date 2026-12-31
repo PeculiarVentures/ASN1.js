@@ -5,6 +5,7 @@ import type { LocalStringValueBlock, LocalStringValueBlockJson, LocalStringValue
 import type { FromBerContext } from "./parser";
 import { checkPrimitiveEncoding } from "./der";
 import { report } from "./internals/der";
+import { LocalConstructedValueBlock } from "./internals/LocalConstructedValueBlock";
 
 export interface BaseStringBlockParams extends BaseBlockParams, LocalStringValueBlockParams {}
 export type BaseStringBlockJson = LocalStringValueBlockJson;
@@ -43,11 +44,31 @@ export abstract class BaseStringBlock<T extends LocalStringValueBlock = LocalStr
 
   public override fromBER(inputBuffer: ArrayBuffer | Uint8Array, inputOffset: number, inputLength: number, context?: FromBerContext): number {
     this.error = EMPTY_STRING;
-    const resultOffset = this.valueBlock.fromBER(inputBuffer, inputOffset, this.lenBlock.isIndefiniteForm ? inputLength : this.lenBlock.length, context);
+    const length = this.lenBlock.isIndefiniteForm ? inputLength : this.lenBlock.length;
+    // A constructed string is split into segments, which may be constructed themselves.
+    // Indefinite length is left as it was.
+    const segments = this.idBlock.isConstructed && !this.lenBlock.isIndefiniteForm ? new LocalConstructedValueBlock() : undefined;
+    const valueBlock = segments ?? this.valueBlock;
+    const resultOffset = valueBlock.fromBER(inputBuffer, inputOffset, length, context);
     if (resultOffset === -1) {
-      this.error = this.valueBlock.error;
+      this.error = valueBlock.error;
 
       return resultOffset;
+    }
+
+    if (segments) {
+      // A constructed OCTET STRING segment holds its own segments, a string one is joined already
+      const contents = (segment: any): Uint8Array[] => segment.idBlock.isConstructed
+        ? segment.valueBlock.value.flatMap(contents)
+        : [segment.valueBlock.valueHexView];
+      const parts = segments.value.flatMap(contents);
+      const joined = new Uint8Array(parts.reduce((sum, part) => sum + part.length, 0));
+      parts.reduce((offset, part) => {
+        joined.set(part, offset);
+
+        return offset + part.length;
+      }, 0);
+      this.valueBlock.valueHexView = joined;
     }
 
     const valueError = this.checkValue(this.valueBlock.valueHexView, context);
@@ -66,7 +87,11 @@ export abstract class BaseStringBlock<T extends LocalStringValueBlock = LocalStr
 
     if (!this.lenBlock.error.length) this.blockLength += this.lenBlock.blockLength;
 
-    if (!this.valueBlock.error.length) this.blockLength += this.valueBlock.blockLength;
+    if (!valueBlock.error.length) this.blockLength += valueBlock.blockLength;
+    // The value is whole now, so it is written back in the primitive form
+    if (segments) {
+      this.idBlock.isConstructed = false;
+    }
 
     return resultOffset;
   }
